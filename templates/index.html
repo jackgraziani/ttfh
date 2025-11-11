@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TTFH - Ticker to FinHealth</title>
+    <style>
+        /* (Styles remain the same) */
+        body { font-family: sans-serif; margin: 20px; background-color: #f5f5dc; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        form { margin-bottom: 30px; display: flex; gap: 10px; }
+        input[type="text"] { flex-grow: 1; padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
+        input[type="submit"] { background-color: #007bff; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #e9ecef; }
+        .bad { color: #dc3545; font-weight: bold; } /* Red */
+        .good { color: #28a745; font-weight: bold; } /* Green */
+        .error { color: #dc3545; font-weight: bold; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Ticker to FinHealth</h1>
+        <h3 style="color: grey;">© Jack Graziani (2025)</h3>
+
+        <form method="POST">
+            <input type="text" id="ticker" name="ticker" value="{{ ticker_input }}" placeholder="Enter Ticker Symbol (e.g., MSFT)" required>
+            <input type="submit" value="Analyze">
+        </form>
+
+        {% if financial_data %}
+            {% if financial_data.error %}
+                <p class="error">Error: {{ financial_data.error }}</p>
+            {% else %}
+                <h2>Analysis for {{ financial_data['Ticker'] }} ({{ financial_data['Company'] }})</h2>
+                <p><strong>Sector:</strong> {{ financial_data['Sector'] }}</p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Financial Metric</th>
+                            <th>Sector Benchmark</th>
+                            <th>Company Value</th>
+                            <th>Difference</th>
+                            <th>Implication</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for key, value in financial_data.items() %}
+                            {# Loop through only the metric keys #}
+                            {% if key not in ['Ticker', 'Company', 'Sector', 'error'] %}
+                                <tr>
+                                    <td>{{ key }}</td>
+                                    
+                                    {# --- UPDATED LOGIC FOR ALL 3 NUMERIC COLUMNS --- #}
+                                    <td>
+                                        {% if value[0] is string %}
+                                            {{ value[0] }}
+                                        {% else %}
+                                            {{ value[0]|round(2) }}
+                                        {% endif %}
+                                    </td> 
+                                    <td>
+                                        {% if value[1] is string %}
+                                            {{ value[1] }}
+                                        {% else %}
+                                            {{ value[1]|round(2) }}
+                                        {% endif %}
+                                    </td> 
+                                    <td>
+                                        {% if value[2] is string %}
+                                            {{ value[2] }}
+                                        {% else %}
+                                            {{ value[2]|round(2) }}
+                                        {% endif %}
+                                    </td> 
+                                    {# --- END UPDATED LOGIC --- #}
+                                    
+                                    <td class="{{ value[3]|lower }}">{{ value[3] }}</td> 
+                                </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        {% endif %}
+    </div>
+</body>
+</html>
